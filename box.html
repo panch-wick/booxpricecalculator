@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Box Price Calculator</title>
+  <style>
+    :root {
+      --bg1: #eaf4ff;
+      --bg2: #f7fbff;
+      --card: rgba(255, 255, 255, 0.72);
+      --card-strong: rgba(255, 255, 255, 0.9);
+      --text: #142033;
+      --muted: #667085;
+      --blue: #1677ff;
+      --blue-dark: #0f5ed7;
+      --green-bg: rgba(22, 163, 74, 0.12);
+      --green-text: #15803d;
+      --orange-bg: rgba(249, 115, 22, 0.12);
+      --orange-text: #c2410c;
+      --border: rgba(255, 255, 255, 0.6);
+      --shadow: 0 12px 30px rgba(35, 55, 80, 0.12);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, #d8ebff 0%, transparent 34%),
+        linear-gradient(160deg, var(--bg1), var(--bg2) 58%, #ffffff);
+    }
+
+    body {
+      padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .nav-title {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 8px 0 18px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .header-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .icon-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: rgba(22, 119, 255, 0.12);
+      color: var(--blue);
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle, .help-text, .field-label, .note-text {
+      color: var(--muted);
+    }
+
+    .subtitle, .note-text {
+      font-size: 14px;
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0 0 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .field-group {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .text-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      font-size: 16px;
+      background: var(--card-strong);
+      box-shadow: inset 0 0 0 1px rgba(17, 24, 39, 0.05);
+      color: var(--text);
+    }
+
+    .text-input:focus {
+      box-shadow: inset 0 0 0 2px rgba(22, 119, 255, 0.22);
+    }
+
+    .segmented-wrap {
+      display: grid;
+      gap: 10px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 6px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.78);
+      box-shadow: inset 0 0 0 1px rgba(17, 24, 39, 0.05);
+    }
+
+    .segmented input {
+      display: none;
+    }
+
+    .segmented label {
+      text-align: center;
+      padding: 10px 0;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .segmented input:checked + label {
+      background: white;
+      color: var(--text);
+      box-shadow: 0 4px 12px rgba(31, 41, 55, 0.08);
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 18px;
+      padding: 15px 16px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, var(--blue), var(--blue-dark));
+      color: white;
+      box-shadow: 0 10px 24px rgba(22, 119, 255, 0.28);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.88);
+      color: var(--text);
+      box-shadow: 0 8px 20px rgba(31, 41, 55, 0.08);
+    }
+
+    .result-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      border-radius: 18px;
+      padding: 16px;
+      background: var(--green-bg);
+    }
+
+    .result-box.error {
+      background: var(--orange-bg);
+    }
+
+    .result-icon {
+      font-size: 24px;
+      line-height: 1;
+      padding-top: 2px;
+    }
+
+    .result-box.success .result-icon,
+    .result-box.success .result-text {
+      color: var(--green-text);
+    }
+
+    .result-box.error .result-icon,
+    .result-box.error .result-text {
+      color: var(--orange-text);
+    }
+
+    .result-text {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.45;
+      margin: 0;
+      white-space: pre-line;
+    }
+
+    .help-text {
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 420px) {
+      .button-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="nav-title">Box Price Calculator</div>
+
+    <div class="stack">
+      <section class="card">
+        <div class="header-row">
+          <div class="icon-box">€</div>
+          <div>
+            <h1 class="title">Calculate the price of one box from the cubic meter price</h1>
+            <p class="subtitle">Enter the box dimensions and the price of 1 cubic meter in euros.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title">Box Details</h2>
+
+        <div class="field-group">
+          <label class="field-label" for="length">Length</label>
+          <input class="text-input" id="length" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter length" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="width">Width</label>
+          <input class="text-input" id="width" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter width" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="height">Height</label>
+          <input class="text-input" id="height" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter height" />
+        </div>
+
+        <div class="segmented-wrap">
+          <div class="field-label">Unit</div>
+          <div class="segmented">
+            <input type="radio" id="unit-cm" name="unit" value="cm" checked />
+            <label for="unit-cm">cm</label>
+
+            <input type="radio" id="unit-m" name="unit" value="m" />
+            <label for="unit-m">m</label>
+
+            <input type="radio" id="unit-in" name="unit" value="in" />
+            <label for="unit-in">in</label>
+          </div>
+        </div>
+
+        <div class="field-group" style="margin-top: 14px; margin-bottom: 0;">
+          <label class="field-label" for="pricePerM3">Price of 1 m³ (€)</label>
+          <input class="text-input" id="pricePerM3" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter price in euros" />
+        </div>
+      </section>
+
+      <section>
+        <div class="button-row">
+          <button class="btn-primary" id="calculateBtn">Calculate</button>
+          <button class="btn-secondary" id="clearBtn" type="button">Clear</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title">Result</h2>
+        <div id="resultBox" class="result-box success">
+          <div id="resultIcon" class="result-icon">€</div>
+          <div>
+            <p id="resultText" class="result-text">No result yet</p>
+            <p class="help-text">The app first converts the dimensions to meters, calculates the box volume, and then multiplies it by the euro price per cubic meter.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="title" style="margin-bottom:8px;">Note</h2>
+        <p class="note-text">Formula used: Box price = length × width × height × price per m³. All dimensions are converted to meters first.</p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const lengthInput = document.getElementById('length');
+    const widthInput = document.getElementById('width');
+    const heightInput = document.getElementById('height');
+    const priceInput = document.getElementById('pricePerM3');
+    const resultBox = document.getElementById('resultBox');
+    const resultText = document.getElementById('resultText');
+    const resultIcon = document.getElementById('resultIcon');
+    const calculateBtn = document.getElementById('calculateBtn');
+    const clearBtn = document.getElementById('clearBtn');
+
+    function getSelectedUnit() {
+      return document.querySelector('input[name="unit"]:checked').value;
+    }
+
+    function convertToMeters(value, unit) {
+      switch (unit) {
+        case 'cm':
+          return value / 100;
+        case 'in':
+          return value * 0.0254;
+        default:
+          return value;
+      }
+    }
+
+    function setResult(message, isError = false) {
+      resultText.textContent = message;
+      resultBox.classList.toggle('error', isError);
+      resultBox.classList.toggle('success', !isError);
+      resultIcon.textContent = isError ? '⚠️' : '€';
+    }
+
+    function calculatePrice() {
+      const l = parseFloat(lengthInput.value);
+      const w = parseFloat(widthInput.value);
+      const h = parseFloat(heightInput.value);
+      const pricePerM3 = parseFloat(priceInput.value);
+      const unit = getSelectedUnit();
+
+      if (!(l > 0) || !(w > 0) || !(h > 0) || !(pricePerM3 > 0)) {
+        setResult('Please enter valid positive dimensions and a valid euro price.', true);
+        return;
+      }
+
+      const lm = convertToMeters(l, unit);
+      const wm = convertToMeters(w, unit);
+      const hm = convertToMeters(h, unit);
+      const volume = lm * wm * hm;
+      const price = volume * pricePerM3;
+
+      setResult(`Box volume: ${volume.toFixed(4)} m³\nPrice per box: €${price.toFixed(2)}`);
+    }
+
+    function clearFields() {
+      lengthInput.value = '';
+      widthInput.value = '';
+      heightInput.value = '';
+      priceInput.value = '';
+      document.getElementById('unit-cm').checked = true;
+      setResult('No result yet');
+      lengthInput.focus();
+    }
+
+    calculateBtn.addEventListener('click', calculatePrice);
+    clearBtn.addEventListener('click', clearFields);
+
+    [lengthInput, widthInput, heightInput, priceInput].forEach(input => {
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') calculatePrice();
+      });
+    });
+  </script>
+</body>
+</html>
